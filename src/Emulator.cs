@@ -31,6 +31,10 @@ public static partial class Emulator
         return error ?? "";
     }
 
+    /// <summary>브라우저에서 실제로 실행 중인 런타임의 이름과 버전.</summary>
+    [JSExport]
+    public static string Runtime() => RuntimeInformation.FrameworkDescription;
+
     [JSExport]
     public static int MaxRomSize() => Machine.MaxRomSize;
 

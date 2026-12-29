@@ -24,7 +24,7 @@
 
 ## 사용 기술과 역할
 
-- .NET 10과 `Microsoft.NET.Sdk.WebAssembly`로 C#으로 작성한 CHIP-8 인터프리터를 브라우저에서 실행한다. `src/Emulator.cs`의 `[JSExport]` 메서드가 롬 로드, 명령 실행, 키 입력, 화면과 CPU 상태 조회를 담당한다.
+- .NET 11과 `Microsoft.NET.Sdk.WebAssembly`로 C#으로 작성한 CHIP-8 인터프리터를 브라우저에서 실행한다. `src/Emulator.cs`의 `[JSExport]` 메서드가 롬 로드, 명령 실행, 키 입력, 화면과 CPU 상태 조회를 담당한다.
 - `src/wwwroot/main.js`는 키보드·포인터 입력을 16개 키에 매핑하고, Canvas 2D로 화면을 표시한다. 사용자가 소리를 켜면 Web Audio API로 소리 타이머에 맞춰 사각파를 낸다.
 - Node.js 빌드 스크립트는 `dotnet publish` 결과의 `wwwroot`를 `artifacts/site`로 옮긴다. `scripts/smoke.mjs`는 Playwright로 Chrome에서 하위 경로 로딩, 단계 실행, 키 입력, 롬 오류와 복구를 검사한다.
 

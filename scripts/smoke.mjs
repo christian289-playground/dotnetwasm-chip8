@@ -4,6 +4,10 @@ import { verify } from './browser.mjs';
 const rom = (name, bytes) => ({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(bytes) });
 
 await verify(async (page, checkPage) => {
+  const status = await page.textContent('#status');
+  assert.match(status, /\.NET 11\./);
+  console.log(`✓ ${status}`);
+
   // 같은 프레임에 시작과 이동을 짧게 누른다. 첫 위치는 20, 왼쪽으로 한 칸 움직이면 18이다.
   await page.waitForFunction(() => Number(document.querySelector('#cycles').textContent) > 100);
   await page.click('#play');

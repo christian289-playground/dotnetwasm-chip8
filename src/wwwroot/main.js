@@ -410,7 +410,7 @@ function start(api, runtime) {
 try {
   const { exports, runtime } = await boot(import.meta.resolve('./_framework/dotnet.js'));
   start(exports.Chip8.Emulator, runtime);
-  ready();
+  ready(`실행 준비 완료 · ${exports.Chip8.Emulator.Runtime()}`);
 } catch (error) {
   fail(error);
 }
