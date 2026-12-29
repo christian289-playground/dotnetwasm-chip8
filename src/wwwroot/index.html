@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CHIP-8 에뮬레이터 · WASM Lab</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./lab.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preload" id="webassembly">
+  <script type="importmap"></script>
+  <script type="module" src="main#[.{fingerprint}].js"></script>
+</head>
+<body data-lab="chip8">
+  <header id="topbar"></header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>CHIP-8 에뮬레이터</h1>
+        <p>1970년대 8비트 가상 머신을 C#으로 돌립니다. 별을 피해 보고, 한 명령씩 들여다보세요.</p>
+      </div>
+      <span id="status" role="status">불러오는 중…</span>
+    </div>
+    <div class="chip8">
+      <section class="panel screen-panel" aria-label="화면">
+        <div class="toolbar rom-bar">
+          <label class="field">프로그램 <select id="rom-select" disabled></select></label>
+          <label class="button file-button">ROM 파일 열기<input id="rom-file" type="file" aria-describedby="rom-format" disabled></label>
+        </div>
+        <p id="rom-format" class="hint">고전 CHIP-8(COSMAC VIP)용 ROM은 확장자와 관계없이 열 수 있습니다. 파일은 이 브라우저에서만 처리합니다.</p>
+        <p id="rom-message" class="rom-message" role="alert"></p>
+        <div id="screen-frame" class="screen-frame">
+          <div class="pixel-grid">
+            <canvas id="screen" width="64" height="32" tabindex="0" aria-label="CHIP-8 화면, 가로 64 세로 32"></canvas>
+          </div>
+          <div class="screen-foot"><span id="run-state" role="status">준비 중</span><span>64 × 32 흑백 화면</span></div>
+        </div>
+        <p id="trap" class="trap" role="alert" hidden></p>
+        <p id="rom-help" class="rom-help"></p>
+      </section>
+
+      <section class="panel controls-panel" aria-label="실행 조작">
+        <div class="toolbar">
+          <button id="play" class="primary" type="button" disabled>실행</button>
+          <button id="step" type="button" disabled>한 명령</button>
+          <button id="reset" type="button" disabled>처음부터</button>
+          <button id="sound" type="button" disabled>소리 켜기</button>
+        </div>
+        <label class="speed">속도
+          <input id="speed" type="range" min="1" max="50" value="20" disabled>
+          <output id="speed-value" for="speed">초당 1,200명령</output>
+        </label>
+      </section>
+
+      <section class="panel pad-panel">
+        <h2>키패드</h2>
+        <p class="hint">큰 글자는 CHIP-8 키, 작은 상자는 키보드 키입니다. 화면에 초점이 있으면 <kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd>도 4·6·5로 눌립니다.</p>
+        <div id="keypad" role="group" aria-label="4×4 키패드"></div>
+      </section>
+
+      <section class="panel cpu-panel" aria-label="CPU 상태">
+        <div>
+          <h2>CPU 상태</h2>
+          <dl class="special">
+            <div><dt>PC</dt><dd id="reg-pc">200</dd></div>
+            <div><dt>I</dt><dd id="reg-i">000</dd></div>
+            <div><dt>SP</dt><dd id="reg-sp">0</dd></div>
+            <div><dt>DT 지연</dt><dd id="reg-dt">00</dd></div>
+            <div><dt>ST 소리</dt><dd id="reg-st">00</dd></div>
+          </dl>
+          <dl id="registers" class="registers"></dl>
+          <p class="stack">스택 <span id="stack" class="mono">비어 있음</span></p>
+          <p class="hint">실행한 명령 <span id="cycles" class="mono">0</span>개. 값은 16진수이고, 타이머는 1초에 60씩 줄어듭니다.</p>
+        </div>
+        <div>
+          <h2>다음에 실행할 명령</h2>
+          <p id="instruction" class="mono"></p>
+          <p id="instruction-help"></p>
+          <ol id="listing"></ol>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

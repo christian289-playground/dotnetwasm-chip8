@@ -1,0 +1,92 @@
+.chip8 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 332px;
+  grid-template-areas: 'screen pad' 'controls pad' 'cpu cpu';
+  grid-template-rows: auto 1fr auto;
+  gap: 16px;
+  align-items: start;
+}
+.screen-panel { grid-area: screen; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; }
+.controls-panel { grid-area: controls; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px 18px; }
+.pad-panel { grid-area: pad; align-self: stretch; padding: 18px; }
+.cpu-panel { grid-area: cpu; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; padding: 20px; }
+
+.rom-bar { justify-content: space-between; }
+.field { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; font-size: 14px; color: var(--muted); }
+.field select { min-width: 0; color: var(--text); }
+.file-button { position: relative; }
+.file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-button:focus-within { outline: 3px solid var(--accent); outline-offset: 4px; }
+.file-button:has(input:disabled) { opacity: .48; cursor: not-allowed; }
+.rom-message:empty { display: none; }
+.rom-message, .trap { font-size: 14px; color: var(--bad); }
+.trap { padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.rom-help { font-size: 14px; }
+
+/* 배경색은 Emulator.cs의 꺼진 점 색과 같다. */
+.screen-frame { padding: 14px 14px 8px; border: 1px solid var(--line); border-radius: 14px; background: #12101c; }
+.screen-frame:focus-within { border-color: var(--accent); }
+.screen-frame[data-run='halted'] { border-color: var(--bad); }
+.pixel-grid { position: relative; aspect-ratio: 2 / 1; }
+.pixel-grid canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+.pixel-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .7;
+  background-image: linear-gradient(90deg, #12101c 1px, transparent 1px), linear-gradient(#12101c 1px, transparent 1px);
+  background-size: calc(100% / 64) calc(100% / 32);
+}
+#screen:focus-visible { outline-offset: 2px; }
+.screen-foot { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; font-size: 12px; color: var(--muted); }
+
+#play { min-width: 92px; }
+#sound { min-width: 100px; }
+.speed { display: flex; flex: 1 1 260px; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.speed input { flex: 1; }
+.speed output { min-width: 8.5em; text-align: right; font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.pad-panel .hint { margin-top: 6px; }
+#keypad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#keypad button { flex-direction: column; gap: 4px; min-height: 72px; padding: 4px; touch-action: none; }
+#keypad b { font: 700 22px/1 var(--mono); }
+#keypad kbd { font-size: 11px; }
+#keypad small { min-height: 10px; font-size: 10px; line-height: 1; color: var(--accent); }
+#keypad button[data-role] { border-color: var(--accent); background: #2a2542; }
+#keypad button.down { border-color: var(--accent); background: var(--accent); color: #1b1430; transform: translateY(1px); }
+#keypad button.down small, #keypad button.down kbd { color: #1b1430; border-color: #1b143066; background: transparent; }
+
+.cpu-panel h2 { margin-bottom: 12px; }
+.special, .registers { display: grid; gap: 6px; margin: 0 0 6px; }
+.special { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.registers { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.special div, .registers div { padding: 5px 2px; border: 1px solid transparent; border-radius: 8px; background: var(--raised); text-align: center; }
+.cpu-panel dt { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.cpu-panel dd { margin: 0; font: 600 15px/1.4 var(--mono); }
+.cpu-panel div.changed { border-color: var(--good); }
+.cpu-panel div.changed dd { color: var(--good); }
+.stack { margin: 12px 0 4px; font-size: 14px; color: var(--muted); }
+.stack span { margin-left: 8px; color: var(--text); }
+#instruction { min-height: 1.55em; font-size: 22px; font-weight: 700; color: var(--accent); }
+#instruction-help { min-height: 3.1em; font-size: 14px; }
+#listing { min-height: 196px; margin: 10px 0 0; padding: 0; list-style: none; font: 13px var(--mono); letter-spacing: 0; }
+#listing li { display: grid; grid-template-columns: 5.5em 3em 3.5em minmax(0, 1fr); gap: 10px; align-items: center; min-height: 28px; padding: 0 8px; border-radius: 6px; color: var(--muted); }
+#listing li[data-kind='last'] { opacity: .6; }
+#listing li[data-kind='now'] { background: var(--raised); color: var(--text); }
+
+@media (max-width: 920px) {
+  .chip8 { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'screen' 'pad' 'controls' 'cpu'; grid-template-rows: none; }
+  #keypad { max-width: 420px; margin-inline: auto; }
+  .cpu-panel { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .screen-panel, .pad-panel, .cpu-panel { padding: 12px; }
+  .screen-frame { padding: 8px 8px 6px; }
+  .controls-panel { padding: 12px; }
+  .controls-panel .toolbar { width: 100%; }
+  .controls-panel button { flex: 1; min-width: 0; min-height: 44px; }
+  .registers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #listing li { grid-template-columns: 4.5em 2.5em 3em minmax(0, 1fr); gap: 6px; font-size: 12px; }
+}
