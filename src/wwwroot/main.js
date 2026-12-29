@@ -8,25 +8,29 @@ const SAMPLES = {
     title: '별비 피하기 (게임)',
     autoplay: true,
     roles: { 4: '왼쪽', 5: '시작', 6: '오른쪽' },
-    help: '5(W)를 눌러 시작하고, 4(Q)·6(E) 또는 ← → 로 우주선을 움직여 별을 피하세요. 별 하나를 흘려보내면 1점이고 기회는 3번입니다. 20점부터 빨라집니다.',
+    help: '키보드 W 또는 화면의 5로 시작하세요. Q·E 또는 ← →로 우주선을 움직여 별을 피합니다. 별 하나에 1점, 기회는 3번입니다. 20점부터 빨라집니다.',
+    registers: '별비 피하기에서는 V3가 우주선의 가로 위치, VB가 점수, VC가 남은 기회입니다.',
   },
   keypad: {
     title: '키패드 점검',
     autoplay: true,
     roles: {},
-    help: '키를 누르고 있으면 화면의 같은 칸이 반전됩니다. 화면의 4×4 배치는 아래 키패드와 같습니다. 한 번에 한 키씩 확인합니다.',
+    help: '키보드의 1234 / QWER / ASDF / ZXCV를 눌러 보세요. 여러 키를 함께 누르면 해당 칸이 모두 반전되고, 떼면 원래대로 돌아옵니다.',
+    registers: 'V4~V7은 위에서부터 한 줄씩, 누른 키를 왼쪽부터 1·2·4·8로 더해 표시합니다. 한 줄을 모두 누르면 0F입니다.',
   },
   opcheck: {
     title: '명령어 점검',
     autoplay: true,
     roles: {},
     help: '주요 명령 18가지를 스스로 검사합니다. 체크 표시와 18이 보이면 모두 통과이고, X 표시와 숫자는 실패한 검사 번호입니다.',
+    registers: 'VE는 검사 번호입니다. 마지막 검사인 18은 16진수로 12입니다.',
   },
   steps: {
     title: '단계 실행 예제',
     autoplay: false,
     roles: {},
     help: '“한 명령”을 눌러 25 + 7을 계산하고 화면에 32를 그리는 과정을 따라가 보세요. 바뀐 값은 초록색으로 표시됩니다.',
+    registers: '처음 세 명령을 실행하면 V0에 25와 7을 더한 값이 남습니다. 16진수 20은 십진수 32입니다.',
   },
 };
 
@@ -38,6 +42,7 @@ const KEY_CODES = {
   KeyZ: 0xa, KeyX: 0x0, KeyC: 0xb, KeyV: 0xf,
 };
 const ALIASES = { ArrowLeft: 0x4, ArrowRight: 0x6, Space: 0x5 };
+const keyLabel = code => code.replace(/^(Digit|Key)/, '');
 const KIND_LABELS = { last: '직전', now: '실행 예정', next: '' };
 
 const $ = id => document.getElementById(id);
@@ -116,12 +121,13 @@ function start(api, runtime) {
 
   // 키패드와 입력
   const keypad = $('keypad');
+  const lastKey = $('last-key');
   const buttons = new Map();
   for (const [code, key] of Object.entries(KEY_CODES)) {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.key = hex(key, 1);
-    button.append(element('b', button.dataset.key), element('kbd', code.replace(/^(Digit|Key)/, '')), element('small', ''));
+    button.append(element('b', button.dataset.key), element('kbd', keyLabel(code)), element('small', ''));
     keypad.append(button);
     buttons.set(key, button);
   }
@@ -132,7 +138,11 @@ function start(api, runtime) {
     if (holders.has(source)) return;
     holders.set(source, key);
     api.SetKey(key, true);
-    buttons.get(key).classList.add('down');
+    const button = buttons.get(key);
+    button.classList.add('down');
+    const label = source.startsWith('pointer') ? '화면' : keyLabel(source);
+    const role = romSelect.value === 'starfall' ? SAMPLES.starfall.roles[key] ?? '이 게임에서는 미사용' : '';
+    lastKey.textContent = `${label} → ${button.dataset.key}${role ? ` · ${role}` : ''}`;
   }
 
   function release(source) {
@@ -252,6 +262,7 @@ function start(api, runtime) {
   }
 
   function restart(run) {
+    lastKey.textContent = '입력 대기';
     playing = run;
     halted = false;
     accumulator = 0;
@@ -264,6 +275,7 @@ function start(api, runtime) {
   function showProgram(help, roles) {
     message.textContent = '';
     $('rom-help').textContent = help;
+    $('register-help').textContent = SAMPLES[romSelect.value]?.registers ?? '각 칸의 용도는 불러온 ROM에 따라 다릅니다.';
     for (const [key, button] of buttons) {
       const role = roles[key] ?? '';
       button.querySelector('small').textContent = role;

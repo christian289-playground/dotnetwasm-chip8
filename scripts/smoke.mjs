@@ -4,6 +4,42 @@ import { verify } from './browser.mjs';
 const rom = (name, bytes) => ({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(bytes) });
 
 await verify(async (page, checkPage) => {
+  // 같은 프레임에 시작과 이동을 짧게 누른다. 첫 위치는 20, 왼쪽으로 한 칸 움직이면 18이다.
+  await page.waitForFunction(() => Number(document.querySelector('#cycles').textContent) > 100);
+  await page.click('#play');
+  await page.keyboard.press('w');
+  await page.keyboard.press('q');
+  await page.click('#play');
+  await page.waitForFunction(() => {
+    const x = parseInt(document.querySelector('#reg-v3').textContent, 16);
+    return x > 0 && x < 20;
+  }, undefined, { timeout: 3000 });
+  await page.keyboard.press('f');
+  assert.match(await page.textContent('#last-key'), /F → E/);
+  console.log('✓ 게임 시작과 동시에 누른 이동 키와 게임에서 쓰지 않는 키의 입력 표시');
+
+  await page.selectOption('#rom-select', 'keypad');
+  // 글자와 겹치지 않는 각 칸의 왼쪽 위 픽셀로 실제 롬의 반전 상태를 읽는다.
+  const waitForKeys = keys => page.waitForFunction(expected => {
+    const pixels = document.querySelector('#screen').getContext('2d').getImageData(0, 0, 64, 32).data;
+    return [...'123C456D789EA0BF'].every((key, cell) => {
+      const pixel = Math.floor(cell / 4) * 8 * 64 + 13 + cell % 4 * 10;
+      return (pixels[pixel * 4] > 180) === expected.includes(key);
+    });
+  }, keys, { timeout: 3000 });
+  for (const [keys, expected] of [['1234', '123C'], ['qwer', '456D'], ['asdf', '789E'], ['zcvf', 'ABFE'], ['zxcv', 'A0BF']]) {
+    for (let i = 0; i < keys.length; i++) {
+      await page.keyboard.down(keys[i]);
+      assert.ok((await page.textContent('#last-key')).includes(`${keys[i].toUpperCase()} → ${expected[i]}`));
+    }
+    await waitForKeys(expected);
+    await page.keyboard.up(keys[0]);
+    await waitForKeys(expected.slice(1));
+    for (const key of keys.slice(1)) await page.keyboard.up(key);
+    await waitForKeys('');
+  }
+  console.log('✓ 16개 키 대응·동시 입력·일부 키 해제·전체 해제');
+
   await page.selectOption('#rom-select', 'steps');
   for (let n = 0; n < 3; n++) await page.click('#step');
   assert.equal(await page.textContent('#reg-v0'), '20');

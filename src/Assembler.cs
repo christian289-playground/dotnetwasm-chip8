@@ -18,6 +18,7 @@ internal sealed class Assembler
     public void SeReg(int x, int y) => Emit(0x5000 | x << 8 | y << 4);
     public void Ld(int x, int value) => Emit(0x6000 | x << 8 | value);
     public void Add(int x, int value) => Emit(0x7000 | x << 8 | (value & 0xFF));
+    public void LdReg(int x, int y) => Emit(0x8000 | x << 8 | y << 4);
     public void Or(int x, int y) => Emit(0x8001 | x << 8 | y << 4);
     public void And(int x, int y) => Emit(0x8002 | x << 8 | y << 4);
     public void Xor(int x, int y) => Emit(0x8003 | x << 8 | y << 4);

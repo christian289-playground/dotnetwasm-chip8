@@ -17,7 +17,8 @@
     <div class="intro">
       <div>
         <h1>CHIP-8 에뮬레이터</h1>
-        <p>1970년대 8비트 가상 머신을 C#으로 돌립니다. 별을 피해 보고, 한 명령씩 들여다보세요.</p>
+        <p>CHIP-8은 1977년 RCA의 조지프 와이스베커가 COSMAC VIP 컴퓨터에서 게임을 쉽게 만들기 위해 고안한 프로그래밍 언어입니다.</p>
+        <p>당시에는 512바이트짜리 인터프리터가 ‘그림 그리기’, ‘키 입력 기다리기’ 같은 명령을 하나씩 실행했습니다. 여기서는 C#으로 그 동작을 재현합니다.</p>
       </div>
       <span id="status" role="status">불러오는 중…</span>
     </div>
@@ -53,14 +54,24 @@
       </section>
 
       <section class="panel pad-panel">
-        <h2>키패드</h2>
-        <p class="hint">큰 글자는 CHIP-8 키, 작은 상자는 키보드 키입니다. 화면에 초점이 있으면 <kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd>도 4·6·5로 눌립니다.</p>
+        <div class="toolbar pad-heading">
+          <h2>키패드</h2>
+          <output id="last-key" aria-label="마지막 입력">입력 대기</output>
+        </div>
+        <p class="hint">큰 글자는 CHIP-8 키, 작은 상자는 키보드 키입니다. 16개 키를 모두 시험하려면 프로그램에서 ‘키패드 점검’을 고르세요.</p>
         <div id="keypad" role="group" aria-label="4×4 키패드"></div>
+        <div class="pad-guide">
+          <h3>왜 <kbd>4</kbd>를 누르면 C가 입력될까요?</h3>
+          <p>COSMAC VIP에는 숫자 0~9와 문자 A~F로 된 16진수 키패드가 있었습니다. 이 16개 키로 프로그램을 입력하고 게임도 했습니다.</p>
+          <p>여기서는 그 4×4 배열을 키보드 왼쪽 네 줄에 옮겼습니다. 첫 줄 맨 오른쪽의 <kbd>4</kbd>는 C에, 둘째 줄 맨 왼쪽의 <kbd>Q</kbd>는 4에 해당합니다.</p>
+          <p class="hint">화면에 초점이 있으면 <kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd>도 4·6·5로 입력됩니다. 오른쪽 숫자 키패드는 지원하지 않습니다.</p>
+        </div>
       </section>
 
       <section class="panel cpu-panel" aria-label="CPU 상태">
         <div>
           <h2>CPU 상태</h2>
+          <p class="hint cpu-guide">CHIP-8이 실행 중인 프로그램의 상태입니다. ‘한 명령’을 누르면 방금 바뀐 값에 초록색 테두리가 생깁니다.</p>
           <dl class="special">
             <div><dt>PC</dt><dd id="reg-pc">200</dd></div>
             <div><dt>I</dt><dd id="reg-i">000</dd></div>
@@ -68,9 +79,11 @@
             <div><dt>DT 지연</dt><dd id="reg-dt">00</dd></div>
             <div><dt>ST 소리</dt><dd id="reg-st">00</dd></div>
           </dl>
+          <p class="hint cpu-guide">PC는 다음 명령의 주소, I는 데이터 주소, SP는 스택에 쌓인 복귀 주소의 개수입니다. DT와 ST는 지연과 소리의 남은 시간을 1/60초 단위로 표시합니다.</p>
           <dl id="registers" class="registers"></dl>
+          <p class="hint">V0~VF는 계산값을 담는 16개의 저장칸입니다. <span id="register-help"></span></p>
           <p class="stack">스택 <span id="stack" class="mono">비어 있음</span></p>
-          <p class="hint">실행한 명령 <span id="cycles" class="mono">0</span>개. 값은 16진수이고, 타이머는 1초에 60씩 줄어듭니다.</p>
+          <p class="hint">실행한 명령 <span id="cycles" class="mono">0</span>개. 주소와 타이머, V0~VF의 값은 16진수입니다.</p>
         </div>
         <div>
           <h2>다음에 실행할 명령</h2>

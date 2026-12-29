@@ -82,10 +82,8 @@ internal static class Roms
             a.LdI("star");
             a.Drw(star.X, star.Y, 5);
         }
-        a.Ld(0, 30);
-        a.Call("sleep");
 
-        // 게임 루프: 지연 타이머로 한 걸음의 길이를 맞춘다.
+        // 첫 프레임부터 이동 키를 읽고, 지연 타이머로 한 걸음의 길이를 맞춘다.
         a.Label("tick");
         a.LdDt(TickFrames);
         Move(key: 4, edge: 0, delta: -2, next: "right");
@@ -279,7 +277,7 @@ internal static class Roms
     private static byte[] KeypadTest()
     {
         ReadOnlySpan<byte> layout = [1, 2, 3, 0xC, 4, 5, 6, 0xD, 7, 8, 9, 0xE, 0xA, 0, 0xB, 0xF];
-        const int Key = 0xE;
+        const int Current = 2, Changed = 3, FirstRow = 4, Tone = 8, Key = 0xE, Flag = 0xF;
         var a = new Assembler();
 
         a.Cls();
@@ -292,30 +290,43 @@ internal static class Roms
             a.Drw(0, 1, 5);
         }
 
+        a.LdI("block");
+        a.Ld(Tone, 4);
         a.Label("scan");
-        for (var cell = 0; cell < layout.Length; cell++)
+        for (var row = 0; row < 4; row++)
         {
-            a.Ld(Key, layout[cell]);
-            a.Sknp(Key);
-            a.Jp($"cell{cell}");
+            // V4~V7에 줄별로 네 키의 상태를 저장한다. 키를 뗄 때까지 기다리지 않는다.
+            var previous = FirstRow + row;
+            a.Ld(Current, 0);
+            for (var col = 0; col < 4; col++)
+            {
+                a.Ld(Key, layout[row * 4 + col]);
+                a.Sknp(Key);
+                a.Add(Current, 1 << col);
+            }
+            a.SneReg(Current, previous);
+            a.Jp($"done{row}");
+            a.LdReg(Changed, Current);
+            a.Xor(Changed, previous);
+            a.LdReg(previous, Current);
+            a.And(Current, Changed);
+            a.Se(Current, 0);
+            a.LdSt(Tone); // 새로 누른 키가 있을 때만 소리를 낸다.
+
+            a.Ld(1, row * 8);
+            for (var col = 0; col < 4; col++)
+            {
+                var next = $"next{row}_{col}";
+                a.Shr(Changed, Changed); // 바뀐 칸만 한 번씩 XOR로 반전한다.
+                a.Sne(Flag, 0);
+                a.Jp(next);
+                a.Ld(0, 13 + col * 10);
+                a.Drw(0, 1, 7);
+                a.Label(next);
+            }
+            a.Label($"done{row}");
         }
         a.Jp("scan");
-
-        for (var cell = 0; cell < layout.Length; cell++)
-        {
-            a.Label($"cell{cell}");
-            a.Ld(0, 13 + cell % 4 * 10);
-            a.Ld(1, cell / 4 * 8);
-            a.LdI("block");
-            a.Drw(0, 1, 7);
-            a.Ld(2, 4);
-            a.LdSt(2);
-            a.Label($"hold{cell}");
-            a.Sknp(Key);
-            a.Jp($"hold{cell}");
-            a.Drw(0, 1, 7); // 키를 떼면 원래대로
-            a.Jp("scan");
-        }
 
         a.Sprite("block", [.. Enumerable.Repeat("########", 7)]);
         return a.Build();
